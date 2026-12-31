@@ -231,5 +231,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   padding: 1px 5px; border-radius: 99px;
 }
 
-.carro-card img { height: 78px; object-fit: contain; }
-#btnNotificacoes { margin: 0; }
+
+/* Respeita o atributo hidden mesmo quando componentes definem display próprio. */
+[hidden] { display: none !important; }

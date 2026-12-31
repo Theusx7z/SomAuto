@@ -5,7 +5,7 @@ const NOME_LOJA = 'AutoSound';
 const WHATS_LOJA = '5518996377806';
 
 const CARROS_RAPIDOS = [
-  { nome: 'Corolla / Sedan', sub: 'Sedan', img: 'https://mint.gg/free-3d-models/png/1930s-black-sedan.png?v=2026-12-08' },
+  { nome: 'Corolla / Sedan', sub: 'Sedan', img: './corolla-sedan.png' },
   { nome: 'Toro / Hilux', sub: 'Picape', img: 'https://mint.gg/free-3d-models/png/compact-pickup-truck.png?v=2026-12-09' },
   { nome: 'SUV / T-Cross', sub: 'SUV', img: 'https://mint.gg/free-3d-models/png/compact-suv.png?v=2026-12-09' },
   { nome: 'Hatch / Onix', sub: 'Hatch', img: 'https://mint.gg/free-3d-models/png/1970s-compact-hatchback.png?v=2026-12-08' }
@@ -166,20 +166,42 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.onclick = () => abrirAba(btn.dataset.tab);
 });
 
+let modoCadastro = false;
+
+function alternarModoAuth(cadastro) {
+  modoCadastro = cadastro;
+  $('camposCadastro').hidden = !cadastro;
+  $('btnEntrar').hidden = cadastro;
+  $('btnCriar').hidden = !cadastro;
+  $('textoAuth').textContent = cadastro ? 'Já tem uma conta?' : 'Não tem uma conta?';
+  $('btnAlternarAuth').textContent = cadastro ? 'Entrar' : 'Criar conta';
+  $('senha').autocomplete = cadastro ? 'new-password' : 'current-password';
+  diz('');
+}
+
+$('btnAlternarAuth').onclick = () => alternarModoAuth(!modoCadastro);
+
 $('btnEntrar').onclick = async () => {
-  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('senha').value });
+  const email = $('email').value.trim();
+  const senha = $('senha').value;
+  if (!email || !senha) return diz('Informe seu e-mail e sua senha.');
+  const { error } = await db.auth.signInWithPassword({ email, password: senha });
   error ? diz(error.message) : iniciar();
 };
 
 $('btnCriar').onclick = async () => {
+  const email = $('email').value.trim();
+  const senha = $('senha').value;
   if (!$('nome').value.trim() || !$('whats').value.trim()) return diz('Preencha seu nome e WhatsApp.');
+  if (!email || !senha) return diz('Informe seu e-mail e crie uma senha.');
   const { data, error } = await db.auth.signUp({
-    email: $('email').value,
-    password: $('senha').value,
+    email,
+    password: senha,
     options: { data: { nome: $('nome').value.trim(), whatsapp: $('whats').value.trim() } }
   });
   if (error) return diz(error.message);
-  data.session ? iniciar() : diz('Conta criada! Agora toque em Entrar.');
+  if (data.session) iniciar();
+  else diz('Conta criada! Confira seu e-mail, se a confirmação estiver ativada, e depois entre.');
 };
 
 $('sair').onclick = async () => { if (canalCliente) db.removeChannel(canalCliente); if (canalAdmin) db.removeChannel(canalAdmin); await db.auth.signOut(); location.reload(); };
