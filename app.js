@@ -119,6 +119,7 @@ function montarCarros() {
     div.innerHTML = `<img src="${c.img}" alt="Imagem ilustrativa de ${c.nome}" loading="lazy" onerror="this.style.display='none'"><strong>${c.nome}</strong><span>${c.sub}</span>`;
     div.onclick = () => {
       carroAtivo = idx;
+      window.carro3d?.tipo(idx);
       $('veiculo').value = `${c.nome} (${c.sub})`;
       montarCarros();
     };
@@ -265,7 +266,8 @@ $('btnAgendar').onclick = async () => {
   const valor_estimado = atualizarTotal();
   const categoria = $('categoria').value;
   const turno = $('turno').value;
-  const observacoes = $('obs').value.trim();
+  const locais = window.carro3d?.texto();
+  const observacoes = [$('obs').value.trim(), locais && `Alto-falantes: ${locais}`].filter(Boolean).join(' | ');
 
   const { error } = await db.from('servicos_som').insert({
     cliente_id: eu.id,
@@ -284,6 +286,7 @@ $('btnAgendar').onclick = async () => {
   if (error) return diz(error.message);
 
   selecionados.clear();
+  window.carro3d?.limpar();
   carroAtivo = -1;
   montarCarros();
   montarCatalogo();
