@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#05070c">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>AutoSound Pro — Som & Projetos</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-badge">
+        <svg viewBox="0 0 36 36" width="24" height="24"><circle cx="18" cy="18" r="15" fill="none" stroke="#38bdf8" stroke-width="2.5"/><circle cx="18" cy="18" r="9" fill="#0f172a" stroke="#0284c7" stroke-width="2"/><circle cx="18" cy="18" r="3.5" fill="#38bdf8"/></svg>
+      </div>
+      <div>
+        <strong id="nomeLoja">AutoSound <span>PRO</span></strong>
+        <small>Estética, Som & Projetos</small>
+      </div>
+    </div>
+    <button id="sair" class="btn-sair" hidden>Sair</button>
+  </header>
+
+  <main>
+    <div id="msg" class="toast" hidden></div>
+
+    <!-- TELA DE LOGIN -->
+    <section id="telaLogin" class="glass-card login-box">
+      <div class="login-top">
+        <div class="sub-woofer-anim">
+          <div class="cone-outer"><div class="cone-inner"></div></div>
+        </div>
+        <h2>AutoSound Pro</h2>
+        <p>Monte seu projeto de som, agende sua vaga e acompanhe seu carro ao vivo.</p>
+      </div>
+      <div class="form-group">
+        <div id="camposCadastro" hidden>
+          <input id="nome" autocomplete="name" placeholder="Seu nome completo">
+          <input id="whats" type="tel" autocomplete="tel" placeholder="WhatsApp com DDD (ex: 18999999999)">
+        </div>
+        <input id="email" type="email" autocomplete="email" placeholder="Seu e-mail">
+        <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+      </div>
+      <button id="btnEntrar" class="btn-primary">Entrar</button>
+      <button id="btnCriar" class="btn-primary" hidden>Criar conta</button>
+      <p class="auth-switch"><span id="textoAuth">Não tem uma conta?</span> <button id="btnAlternarAuth" type="button">Criar conta</button></p>
+    </section>
+
+    <!-- APP PRINCIPAL -->
+    <section id="appMain" hidden>
+      <!-- ABA 1: MONTAR & AGENDAR -->
+      <div id="tabMontar">
+        <div class="section-title">
+          <span class="step-num">01</span>
+          <div>
+            <h3>Escolha seu Veículo</h3>
+            <small>Deslize para escolher ou digite o modelo</small>
+          </div>
+        </div>
+        <div id="listaCarros" class="carros-carousel"></div>
+        <div class="glass-card compact">
+          <input id="veiculo" placeholder="Modelo e ano (ex: Corolla XEi 2019, Toro Freedom...)">
+        </div>
+
+        <div class="section-title">
+          <span class="step-num">02</span>
+          <div>
+            <h3>Estilo do Projeto</h3>
+            <small>Qual é o objetivo do som?</small>
+          </div>
+        </div>
+        <div class="glass-card compact">
+          <select id="categoria">
+            <option value="Som Interno (Qualidade)">🔊 Som Interno (Qualidade / Dia a dia)</option>
+            <option value="Trio / Pancadão (Porta-malas)">💥 Trio / Pancadão (Porta-malas aberto)</option>
+            <option value="Caixa Bob Residencial">🏠 Caixa Bob Residencial</option>
+            <option value="Multimídia & Câmera de Ré">📱 Multimídia, CarPlay & Câmera de Ré</option>
+            <option value="Insulfilm, Alarme & Trava">🌑 Insulfilm, Alarme, Trava & Vidro</option>
+            <option value="Manutenção / Regulagem">🛠️ Manutenção, Fiação ou Regulagem</option>
+          </select>
+        </div>
+
+        <div class="section-title">
+          <span class="step-num">03</span>
+          <div>
+            <h3>Equipamentos & Serviços</h3>
+            <small>Selecione um ou mais itens</small>
+          </div>
+        </div>
+        <div id="listaPecas" class="grid-pecas"></div>
+
+        <div class="glass-card">
+          <textarea id="obs" rows="2" placeholder="Observações extras (ex: já tenho módulo, quero caixa sob medida...)"></textarea>
+          <div class="section-title" style="margin-top:8px">
+            <span class="step-num">04</span>
+            <div>
+              <h3>Data e Horário</h3>
+              <small>Reserve sua vaga na loja</small>
+            </div>
+          </div>
+          <div class="row">
+            <input id="dataAgenda" type="date">
+            <select id="turno">
+              <option value="Manhã (08:00)">🌅 Manhã (08:00)</option>
+              <option value="Tarde (13:30)">☀️ Tarde (13:30)</option>
+              <option value="Dia todo (Projeto)">🔥 Dia todo</option>
+            </select>
+          </div>
+
+          <div class="checkout-bar">
+            <div>
+              <span>Estimativa do Projeto</span>
+              <strong id="totalEst">R$ 0,00</strong>
+            </div>
+            <button id="btnAgendar" class="btn-confirmar-pedido">Agendar Agora →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: MEU CARRO -->
+      <div id="tabMeus" hidden>
+        <div class="section-title">
+          <span class="step-num">🚗</span>
+          <div>
+            <h3>Acompanhar Meu Carro</h3>
+            <small>Status em tempo real na oficina</small>
+          </div>
+        </div>
+        <button id="btnNotificacoes" type="button" class="btn-primary" style="margin-bottom:12px">🔔 Ativar notificações de andamento</button>
+        <div id="meusPedidos"></div>
+      </div>
+
+      <!-- ABA 3: PAINEL OFICINA / CONFIRMAÇÕES (ADMIN) -->
+      <div id="tabAdmin" hidden>
+        <div id="alertaNovo" class="alerta-admin" hidden></div>
+        <div class="stats" id="adminStats"></div>
+        <div class="glass-card compact">
+          <div class="admin-head">
+            <h3>Agendamentos & Confirmações</h3>
+            <button id="btnAtualizarAdmin" class="btn-mini">↻ Atualizar</button>
+          </div>
+          <select id="filtroStatus" style="margin-bottom:0">
+            <option value="todos">Todos os pedidos</option>
+            <option value="Aguardando Confirmação">🟡 Aguardando Confirmação</option>
+            <option value="Agendado Confirmado">🟢 Agendado Confirmado</option>
+            <option value="Na Bancada / Instalando">🔵 Na Bancada / Instalando</option>
+            <option value="Testando / Regulando">🟣 Testando / Regulando</option>
+            <option value="Pronto para Retirada">✅ Pronto para Retirada</option>
+          </select>
+        </div>
+        <div id="listaAdmin"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA -->
+  <nav id="bottomNav" class="bottom-nav" hidden>
+    <button class="nav-btn active" data-tab="tabMontar">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Montar Som</span>
+    </button>
+    <button class="nav-btn" data-tab="tabMeus">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+      <span>Meu Carro</span>
+    </button>
+    <button id="navAdminBtn" class="nav-btn" data-tab="tabAdmin" hidden>
+      <span id="badgePendentes" class="nav-badge" hidden>0</span>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Confirmações</span>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
