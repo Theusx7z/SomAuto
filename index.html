@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#090d16">
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,9 +13,14 @@
 </head>
 <body>
   <header>
-    <div>
-      <strong id="nomeLoja">AutoSound Pro</strong>
-      <small>Som Automotivo & Projetos</small>
+    <div class="brand">
+      <div class="logo-icon">
+        <svg viewBox="0 0 36 36" width="28" height="28"><circle cx="18" cy="18" r="16" fill="#0b1120" stroke="#3b82f6" stroke-width="2.5"/><circle cx="18" cy="18" r="10" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/><circle cx="18" cy="18" r="4" fill="#3b82f6"/></svg>
+      </div>
+      <div>
+        <strong id="nomeLoja">AutoSound Pro</strong>
+        <small>Som Automotivo & Projetos</small>
+      </div>
     </div>
     <button id="sair" class="alt mini" hidden>Sair</button>
   </header>
@@ -24,9 +29,12 @@
     <p id="msg" class="aviso"></p>
 
     <!-- LOGIN / CADASTRO -->
-    <section id="telaLogin" class="card">
-      <h2>Acesse o App</h2>
-      <p class="sub">Monte seu projeto, agende a instalação e acompanhe seu carro.</p>
+    <section id="telaLogin" class="card login-card">
+      <div class="login-hero">
+        <svg viewBox="0 0 64 64" width="54" height="54"><circle cx="32" cy="32" r="28" fill="#0b1120" stroke="#3b82f6" stroke-width="3"/><circle cx="32" cy="32" r="18" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#3b82f6"/><circle cx="12" cy="12" r="2" fill="#94a3b8"/><circle cx="52" cy="12" r="2" fill="#94a3b8"/><circle cx="12" cy="52" r="2" fill="#94a3b8"/><circle cx="52" cy="52" r="2" fill="#94a3b8"/></svg>
+        <h2>Bem-vindo à AutoSound</h2>
+        <p class="sub">Monte seu som, escolha seu carro e acompanhe a instalação em tempo real.</p>
+      </div>
       <input id="nome" placeholder="Seu nome (para cadastro)">
       <input id="whats" type="tel" placeholder="WhatsApp com DDD (ex: 18999999999)">
       <input id="email" type="email" placeholder="Seu e-mail">
@@ -47,8 +55,9 @@
       <!-- ABA 1: MONTE SEU SOM + AGENDAMENTO -->
       <div id="tabMontar">
         <div class="card">
-          <h3>1. Qual é o seu veículo?</h3>
-          <input id="veiculo" placeholder="Ex: Corolla 2019, Toro 2021, Saveiro, Gol...">
+          <h3>1. Escolha seu veículo</h3>
+          <div id="listaCarros" class="grid-carros"></div>
+          <input id="veiculo" placeholder="Ou digite outro modelo/ano (ex: Corolla 2020)...">
           
           <h3>2. Estilo do Projeto</h3>
           <select id="categoria">
@@ -60,7 +69,7 @@
             <option value="Manutenção / Regulagem">Manutenção, Fiação ou Regulagem</option>
           </select>
 
-          <h3>3. Escolha os itens desejados</h3>
+          <h3>3. Escolha os equipamentos</h3>
           <div id="listaPecas" class="grid-pecas"></div>
           <textarea id="obs" rows="3" placeholder="Detalhes extras (ex: já tenho o módulo, quero caixa sob medida...)"></textarea>
         </div>
@@ -79,8 +88,8 @@
             <span>Estimativa inicial:</span>
             <strong id="totalEst">R$ 0,00</strong>
           </div>
-          <small class="nota">*Valores de referência. O valor final é confirmado pela loja no WhatsApp.</small>
-          <button id="btnAgendar" class="btn-full">Salvar Pedido & Enviar no WhatsApp</button>
+          <small class="nota">*O pedido vai direto para o painel do instalador confirmar o horário e o orçamento.</small>
+          <button id="btnAgendar" class="btn-full">Confirmar Agendamento</button>
         </div>
       </div>
 
@@ -92,13 +101,17 @@
 
     <!-- ÁREA DO DONO DA LOJA (ADMIN) -->
     <section id="areaAdmin" hidden>
+      <div id="alertaNovo" class="alerta-admin" hidden></div>
       <div class="stats" id="adminStats"></div>
       <div class="card">
-        <h3>Filtrar Oficina</h3>
+        <div class="admin-head">
+          <h3>Painel da Oficina</h3>
+          <button id="btnAtualizarAdmin" class="alt mini">↻ Atualizar</button>
+        </div>
         <select id="filtroStatus">
           <option value="todos">Todos os serviços</option>
-          <option value="Orçamento / Pendente">Orçamento / Pendente</option>
-          <option value="Agendado">Agendado</option>
+          <option value="Aguardando Confirmação">Aguardando Confirmação</option>
+          <option value="Agendado Confirmado">Agendado Confirmado</option>
           <option value="Na Bancada / Instalando">Na Bancada / Instalando</option>
           <option value="Testando / Regulando">Testando / Regulando</option>
           <option value="Pronto para Retirada">Pronto para Retirada</option>
