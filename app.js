@@ -287,6 +287,7 @@ $('btnAgendar').onclick = async () => {
 
   selecionados.clear();
   window.carro3d?.limpar();
+  window.irPasso?.(0);
   carroAtivo = -1;
   montarCarros();
   montarCatalogo();
@@ -294,6 +295,13 @@ $('btnAgendar').onclick = async () => {
   diz('Agendamento enviado para confirmação!');
   abrirAba('tabMeus');
 };
+
+function linhaTempo(status) {
+  const etapas = ['Aguardando Confirmação', 'Agendado Confirmado', 'Na Bancada / Instalando', 'Testando / Regulando', 'Pronto para Retirada'];
+  const atual = etapas.indexOf(status);
+  return `<div class="linha">${['Enviado', 'Confirmado', 'Instalando', 'Testando', 'Pronto']
+    .map((n, i) => `<span class="${i <= atual ? 'ok' : ''}">${n}</span>`).join('')}</div>`;
+}
 
 async function carregarMeusPedidos() {
   const { data, error } = await db.from('servicos_som').select('*').eq('cliente_id', eu.id).order('criado_em', { ascending: false });
@@ -308,6 +316,7 @@ async function carregarMeusPedidos() {
     d.innerHTML = `
       <span class="badge ${cls}">${esc(p.status)}</span>
       <h3 style="margin:0 0 6px">${esc(p.veiculo)}</h3>
+      ${linhaTempo(p.status)}
       <p style="color:#38bdf8;font-size:13px;margin:0 0 6px;font-weight:600">${esc(p.categoria)}</p>
       <p style="color:#94a3b8;font-size:12px;margin:0 0 10px">📅 ${esc(p.data_agendada.split('-').reverse().join('/'))} • ${esc(p.turno)}</p>
       <p style="font-size:13px;line-height:1.4;margin:0 0 10px">${esc(p.itens)}</p>

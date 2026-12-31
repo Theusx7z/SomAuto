@@ -16,55 +16,39 @@
   cena.add(sol);
 
   const mat = (cor, extra) => new T.MeshStandardMaterial(Object.assign({ color: cor, metalness: 0.5, roughness: 0.35 }, extra));
-  const lataria = mat(0xcfd6df, { transparent: true });
-  const vidro = mat(0x1e3a5f, { transparent: true, opacity: 0.75 });
 
-  // Perfil lateral [x, y] de cada tipo (frente = +x), na ordem dos cartões
-  const TIPOS = [
-    [[-1.5, 1], [-.85, 1.5], [.35, 1.5], [1, 1.02]],   // sedan
-    [[-.45, 1], [-.35, 1.65], [.55, 1.65], [1.05, 1.08]], // picape
-    [[-2.05, 1.1], [-1.9, 1.72], [.45, 1.72], [1.05, 1.1]], // SUV
-    [[-1.85, 1.05], [-1.5, 1.55], [.35, 1.55], [1, 1.02]]  // hatch
-  ];
-
-  function extrudar(pontos, largura, material) {
-    const s = new T.Shape(pontos.map(p => new T.Vector2(p[0], p[1])));
-    const g = new T.ExtrudeGeometry(s, { depth: largura, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 3 });
-    g.translate(0, 0, -largura / 2);
-    return new T.Mesh(g, material);
-  }
-
-  let carro;
-  function montar(i) {
-    if (carro) { cena.remove(carro); carro.traverse(o => o.geometry && o.geometry.dispose()); }
-    carro = new T.Group();
-    carro.add(extrudar([[-2.15, .45], [2.15, .45], [2.2, .8], [1.9, .98], [1, 1.08], [-2.15, 1.08]], 1.7, lataria));
-    carro.add(extrudar(TIPOS[i] || TIPOS[0], 1.45, vidro));
-    [-1.4, 1.4].forEach(x => [-.88, .88].forEach(z => {
-      [[.43, .28, 0x0b0d12], [.25, .3, 0x9aa4b2]].forEach(([raio, esp, cor]) => {
-        const roda = new T.Mesh(new T.CylinderGeometry(raio, raio, esp, 28), mat(cor));
-        roda.rotation.x = Math.PI / 2;
-        roda.position.set(x, .43, z);
-        carro.add(roda);
-      });
-    }));
-    cena.add(carro);
-  }
+  r.outputEncoding = T.sRGBEncoding;
+  cena.add(new T.AmbientLight(0xffffff, .5));
+  const aviso = document.createElement('div');
+  aviso.className = 'aviso3d';
+  aviso.textContent = 'Carregando 3D...';
+  box.appendChild(aviso);
+  if (T.GLTFLoader) new T.GLTFLoader().load('./hilux.glb', g => {
+    const m = g.scene;
+    m.scale.setScalar(.85);
+    m.rotation.y = Math.PI / 2; // frente do carro para +x
+    m.position.x = .2;
+    cena.add(m);
+    aviso.remove();
+  }, e => { if (e.total) aviso.textContent = `Carregando 3D... ${Math.round(e.loaded / e.total * 100)}%`; },
+  () => aviso.textContent = 'Não foi possível carregar o 3D.');
+  else aviso.textContent = '3D indisponível.';
 
   // nome, posição do falante [x,y,z], ângulo da câmera, altura, distância. Lado esquerdo = z negativo
   const LOCAIS = [
-    ['Porta diant. esquerda', [.55, .75, -.95], Math.PI - .25, .15, 3.6],
-    ['Porta diant. direita', [.55, .75, .95], .25, .15, 3.6],
-    ['Porta tras. esquerda', [-.55, .75, -.95], Math.PI + .25, .15, 3.6],
-    ['Porta tras. direita', [-.55, .75, .95], -.25, .15, 3.6],
-    ['Painel', [.85, 1.12, 0], 1.2, .8, 4],
-    ['Porta-malas', [-1.7, 1.1, 0], -1.35, .6, 4.2]
+    ['Porta diant. esquerda', [.6, .85, -.84], -Math.PI / 2 + .35, .15, 3.6],
+    ['Porta diant. direita', [.6, .85, .84], Math.PI / 2 - .35, .15, 3.6],
+    ['Porta tras. esquerda', [-.25, .85, -.84], -Math.PI / 2 - .35, .15, 3.6],
+    ['Porta tras. direita', [-.25, .85, .84], Math.PI / 2 + .35, .15, 3.6],
+    ['Painel', [.85, 1.25, 0], 1.2, .7, 4],
+    ['Caçamba', [-1.55, 1.15, 0], Math.PI - .5, .7, 4.2]
   ];
   const escolhidos = new Set();
   const falantes = LOCAIS.map(([, p]) => {
     const g = new T.Group();
-    const aro = new T.Mesh(new T.TorusGeometry(.2, .04, 12, 32), mat(0x0ea5e9, { emissive: 0x0ea5e9 }));
-    const cone = new T.Mesh(new T.CircleGeometry(.17, 32), mat(0x0f172a, { side: T.DoubleSide }));
+    g.renderOrder = 10;
+    const aro = new T.Mesh(new T.TorusGeometry(.2, .04, 12, 32), mat(0x0ea5e9, { emissive: 0x0ea5e9, depthTest: false, transparent: true }));
+    const cone = new T.Mesh(new T.CircleGeometry(.17, 32), mat(0x0f172a, { side: T.DoubleSide, depthTest: false, transparent: true }));
     g.add(aro, cone);
     g.position.set(...p);
     if (Math.abs(p[2]) < .1) g.rotation.x = -Math.PI / 2;
@@ -73,12 +57,34 @@
     return g;
   });
 
+  // piso de showroom
+  [[new T.CircleGeometry(3.6, 64), 0x0f1c33, 0], [new T.RingGeometry(3.45, 3.55, 64), 0x0ea5e9, .01]].forEach(([geo, cor, y]) => {
+    const piso = new T.Mesh(geo, new T.MeshBasicMaterial({ color: cor }));
+    piso.rotation.x = -Math.PI / 2;
+    piso.position.y = y - .02;
+    cena.add(piso);
+  });
+  // pontos tocáveis sobre o carro
+  const pontos = LOCAIS.map(([nome], i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ponto';
+    b.setAttribute('aria-label', nome);
+    b.onclick = () => escolher(i);
+    box.appendChild(b);
+    return b;
+  });
+  const info = document.createElement('p');
+  info.className = 'info-som';
+  info.textContent = 'Toque nos pontos do carro para escolher os alto-falantes.';
+  const v = new T.Vector3();
   const GERAL = { a: .9, e: .3, d: 7.6, x: 0, y: .9, z: 0 };
   const atual = { ...GERAL };
   let alvo = { ...GERAL }, ativo = -1, toqueX = null;
 
   const barra = document.getElementById('locaisSom');
-  const botoes = ['🔄 Ver carro todo', ...LOCAIS.map(l => l[0])].map((nome, n) => {
+  barra.after(info);
+  const botoes = ['🔄 Ver carro todo'].map((nome, n) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'local-som';
@@ -102,9 +108,8 @@
       const volta = Math.round((atual.a - a) / (2 * Math.PI)) * 2 * Math.PI;
       alvo = { a: a + volta, e, d, x: p[0], y: p[1], z: p[2] };
     }
-    botoes.forEach((b, n) => b.classList.toggle('ativo', escolhidos.has(n - 1)));
+    info.textContent = [...escolhidos].map(k => LOCAIS[k][0]).join(' • ') || 'Toque nos pontos do carro para escolher os alto-falantes.';
     falantes.forEach((f, n) => f.visible = escolhidos.has(n) || n === ativo);
-    lataria.opacity = i < 0 ? 1 : .55;
   }
 
   r.domElement.addEventListener('pointerdown', e => toqueX = e.clientX);
@@ -128,12 +133,20 @@
     cam.position.set(x + d * Math.cos(e) * Math.cos(a), y + d * Math.sin(e), z + d * Math.cos(e) * Math.sin(a));
     cam.lookAt(x, y, z);
     r.render(cena, cam);
+    pontos.forEach((b, i) => {
+      const p = LOCAIS[i][1];
+      v.set(...p).project(cam);
+      b.hidden = (Math.abs(p[2]) > .1 && cam.position.z * p[2] < 0) || v.z > 1;
+      b.style.left = `${(v.x + 1) * w / 2}px`;
+      b.style.top = `${(1 - v.y) * h / 2}px`;
+      b.classList.toggle('ativo', escolhidos.has(i));
+      b.textContent = escolhidos.has(i) ? '✓' : '+';
+    });
   })();
 
-  montar(0);
   window.carro3d = {
-    tipo: montar,
+    tipo: () => {},
     texto: () => [...escolhidos].map(i => LOCAIS[i][0]).join(', '),
-    limpar: () => { escolhidos.clear(); escolher(-1); montar(0); }
+    limpar: () => { escolhidos.clear(); escolher(-1); }
   };
 })();

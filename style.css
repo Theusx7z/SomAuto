@@ -248,3 +248,19 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .local-som.ativo { border-color: var(--accent); background: #0c4a6e; }
 #carro3d { position: relative; }
 .aviso3d { position: absolute; inset: auto 0 10px; text-align: center; font-size: 12px; color: #94a3b8; }
+
+#carro3d { height: min(56vh, 440px); border-radius: 24px; }
+.ponto { position: absolute; width: 34px; height: 34px; margin: -17px; padding: 0; border-radius: 50%; border: 2px solid #38bdf8; background: rgba(5,7,12,.75); color: #fff; font-size: 17px; animation: pulsa 1.8s infinite; }
+.ponto.ativo { background: #0ea5e9; animation: none; }
+@keyframes pulsa { 0% { box-shadow: 0 0 0 0 rgba(56,189,248,.7); } 100% { box-shadow: 0 0 0 12px rgba(56,189,248,0); } }
+.info-som { text-align: center; color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+.local-som { flex: 1; }
+.progresso { display: flex; gap: 6px; margin-bottom: 14px; }
+.progresso button { flex: 1; background: none; border: 0; border-top: 4px solid var(--border); color: var(--muted); padding: 6px 0; font-size: 11px; }
+.progresso button.feito { border-color: var(--accent); color: var(--text); }
+#tabMontar { padding-bottom: 96px; }
+#tabMontar > .checkout-bar { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); z-index: 25; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 12px; border-radius: 18px; border: 1px solid var(--border); background: rgba(13,19,32,.96); }
+.btn-voltar { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 14px; }
+.linha { display: flex; gap: 4px; margin: 8px 0 12px; }
+.linha span { flex: 1; border-top: 4px solid var(--border); padding-top: 4px; font-size: 9px; color: var(--muted); }
+.linha span.ok { border-color: var(--green); color: var(--text); }
