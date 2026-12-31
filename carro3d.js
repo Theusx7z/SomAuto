@@ -23,7 +23,7 @@
   aviso.className = 'aviso3d';
   aviso.textContent = 'Carregando 3D...';
   box.appendChild(aviso);
-  if (T.GLTFLoader) new T.GLTFLoader().load('./hilux.glb', g => {
+  if (T.GLTFLoader) new T.GLTFLoader().load('./hilux2.glb', g => {
     const m = g.scene;
     m.scale.setScalar(.85);
     m.rotation.y = Math.PI / 2; // frente do carro para +x
@@ -58,7 +58,7 @@
   });
 
   // piso de showroom
-  [[new T.CircleGeometry(3.6, 64), 0x0f1c33, 0], [new T.RingGeometry(3.45, 3.55, 64), 0x0ea5e9, .01]].forEach(([geo, cor, y]) => {
+  [[new T.CircleGeometry(3.6, 64), 0x070d18, 0], [new T.RingGeometry(3.45, 3.55, 64), 0x0ea5e9, .01]].forEach(([geo, cor, y]) => {
     const piso = new T.Mesh(geo, new T.MeshBasicMaterial({ color: cor }));
     piso.rotation.x = -Math.PI / 2;
     piso.position.y = y - .02;
