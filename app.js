@@ -56,6 +56,7 @@ let canalCliente = null;
 let canalAdmin = null;
 const statusConhecidos = new Map();
 const STATUS_NOTIFICAVEIS = {
+  'Orçamento Enviado': 'Seu orçamento chegou! Abra "Meu Carro" para confirmar.',
   'Agendado Confirmado': 'Seu agendamento foi confirmado pela AutoSound.',
   'Na Bancada / Instalando': 'Seu carro começou a receber a instalação na oficina.',
   'Pronto para Retirada': 'Seu carro está pronto! Você já pode combinar a retirada.'
@@ -74,15 +75,26 @@ function souAdmin() {
 function notificar(titulo, corpo) {
   diz(corpo);
   if ('Notification' in window && Notification.permission === 'granted') {
-    try { new Notification(titulo, { body: corpo }); } catch (_) {}
+    navigator.serviceWorker?.ready
+      .then(r => r.showNotification(titulo, { body: corpo, icon: './icone-180.png' }))
+      .catch(() => {});
   }
 }
 
+// Esconde o botão depois que a permissão foi concedida
+function atualizarBotaoNotificacoes() {
+  const b = document.getElementById('btnNotificacoes');
+  if (b) b.hidden = 'Notification' in window && Notification.permission === 'granted';
+}
+atualizarBotaoNotificacoes();
+navigator.serviceWorker?.register('./sw.js').catch(() => {});
+
 async function ativarNotificacoes() {
-  if (!('Notification' in window)) return diz('Este navegador não oferece notificações.');
+  if (!('Notification' in window)) return diz('No iPhone: toque em Compartilhar, "Adicionar à Tela de Início" e abra o app pelo ícone.');
   if (!window.isSecureContext) return diz('As notificações exigem HTTPS.');
   try {
     const permissao = await Notification.requestPermission();
+    atualizarBotaoNotificacoes();
     diz(permissao === 'granted'
       ? 'Notificações ativadas neste dispositivo.'
       : 'Permissão não concedida. Você ainda pode acompanhar os status pelo app.');
@@ -136,7 +148,7 @@ function montarCatalogo() {
         <div class="peca-visual">${ICONES[item.ico]}</div>
         <strong>${item.nome}</strong>
       </div>
-      <small>${moeda(item.preco)}</small>
+      
     `;
     div.onclick = () => {
       selecionados.has(idx) ? selecionados.delete(idx) : selecionados.add(idx);
@@ -261,9 +273,9 @@ $('btnAgendar').onclick = async () => {
   const data_agendada = $('dataAgenda').value;
   if (!veiculo || !data_agendada) return diz('Escolha ou digite o veículo e a data.');
 
-  const itensLista = [...selecionados].map(i => `${CATALOGO[i].nome} (${moeda(CATALOGO[i].preco)})`);
+  const itensLista = [...selecionados].map(i => CATALOGO[i].nome);
   const itensTexto = itensLista.length ? itensLista.join(', ') : 'Avaliação / Projeto personalizado';
-  const valor_estimado = atualizarTotal();
+  const valor_estimado = 0; // o admin define no orçamento
   const categoria = $('categoria').value;
   const turno = $('turno').value;
   const locais = window.carro3d?.texto();
@@ -279,7 +291,7 @@ $('btnAgendar').onclick = async () => {
     data_agendada,
     turno,
     valor_estimado,
-    status: 'Aguardando Confirmação',
+    status: 'Aguardando Orçamento',
     observacoes
   });
 
@@ -292,14 +304,14 @@ $('btnAgendar').onclick = async () => {
   montarCarros();
   montarCatalogo();
   atualizarTotal();
-  diz('Agendamento enviado para confirmação!');
+  diz('Pedido enviado! Aguarde o orçamento em "Meu Carro".');
   abrirAba('tabMeus');
 };
 
 function linhaTempo(status) {
-  const etapas = ['Aguardando Confirmação', 'Agendado Confirmado', 'Na Bancada / Instalando', 'Testando / Regulando', 'Pronto para Retirada'];
-  const atual = etapas.indexOf(status);
-  return `<div class="linha">${['Enviado', 'Confirmado', 'Instalando', 'Testando', 'Pronto']
+  const etapas = ['Aguardando Orçamento', 'Orçamento Enviado', 'Agendado Confirmado', 'Na Bancada / Instalando', 'Testando / Regulando', 'Pronto para Retirada'];
+  const atual = status === 'Aguardando Confirmação' ? 0 : etapas.indexOf(status);
+  return `<div class="linha">${['Pedido', 'Orçamento', 'Agendado', 'Instalando', 'Testando', 'Pronto']
     .map((n, i) => `<span class="${i <= atual ? 'ok' : ''}">${n}</span>`).join('')}</div>`;
 }
 
@@ -312,7 +324,7 @@ async function carregarMeusPedidos() {
   $('meusPedidos').replaceChildren(...data.map(p => {
     const d = document.createElement('div');
     d.className = 'glass-card';
-    const cls = p.status.includes('Pronto') || p.status.includes('Confirmado') ? 'pronto' : p.status.includes('Aguardando') ? 'pendente' : '';
+    const cls = p.status.includes('Pronto') || p.status.includes('Confirmado') ? 'pronto' : /Aguardando|Orçamento/.test(p.status) ? 'pendente' : '';
     d.innerHTML = `
       <span class="badge ${cls}">${esc(p.status)}</span>
       <h3 style="margin:0 0 6px">${esc(p.veiculo)}</h3>
@@ -320,8 +332,19 @@ async function carregarMeusPedidos() {
       <p style="color:#38bdf8;font-size:13px;margin:0 0 6px;font-weight:600">${esc(p.categoria)}</p>
       <p style="color:#94a3b8;font-size:12px;margin:0 0 10px">📅 ${esc(p.data_agendada.split('-').reverse().join('/'))} • ${esc(p.turno)}</p>
       <p style="font-size:13px;line-height:1.4;margin:0 0 10px">${esc(p.itens)}</p>
-      <strong style="color:#10b981;font-size:15px">Estimativa: ${moeda(p.valor_estimado)}</strong>
+      ${p.observacoes ? `<p style="color:#94a3b8;font-size:12px">${esc(p.observacoes)}</p>` : ''}
+      ${p.valor_estimado > 0 ? `<strong style="color:#10b981;font-size:18px">Valor: ${moeda(p.valor_estimado)}</strong>` : ''}
+      ${p.status === 'Orçamento Enviado' ? '<div class="row" style="margin-top:12px"><button class="btn-aprovar" data-ok="1">✅ Confirmar</button><button class="btn-del" data-ok="">Recusar</button></div>' : ''}
     `;
+    d.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => {
+      const aceitar = !!b.dataset.ok;
+      if (!aceitar && !confirm('Recusar este orçamento?')) return;
+      b.disabled = true;
+      const { error } = await db.rpc('responder_orcamento', { p_id: String(p.id), p_aceitar: aceitar });
+      if (error) { b.disabled = false; return diz(error.message); }
+      diz(aceitar ? 'Agendamento confirmado!' : 'Orçamento recusado.');
+      carregarMeusPedidos();
+    });
     return d;
   }));
 }
@@ -357,8 +380,9 @@ async function carregarAdmin() {
   $('listaAdmin').replaceChildren(...data.map(p => {
     const d = document.createElement('div');
     d.className = 'glass-card';
-    const isPendente = p.status.includes('Aguardando');
-    const statusOpcoes = ['Aguardando Confirmação', 'Agendado Confirmado', 'Na Bancada / Instalando', 'Testando / Regulando', 'Pronto para Retirada']
+    const isPendente = p.status === 'Aguardando Confirmação';
+    const orcar = p.status === 'Aguardando Orçamento' || p.status === 'Orçamento Enviado';
+    const statusOpcoes = ['Aguardando Orçamento', 'Orçamento Enviado', 'Aguardando Confirmação', 'Agendado Confirmado', 'Na Bancada / Instalando', 'Testando / Regulando', 'Pronto para Retirada', 'Recusado']
       .map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('');
 
     d.innerHTML = `
@@ -367,6 +391,10 @@ async function carregarAdmin() {
       <p style="color:#94a3b8;font-size:12px;margin:0 0 8px">📅 ${esc(p.data_agendada.split('-').reverse().join('/'))} (${esc(p.turno)})</p>
       <p style="font-size:13px;margin:0 0 10px"><strong>${esc(p.categoria)}:</strong> ${esc(p.itens)}</p>
       ${p.observacoes ? `<p style="color:#94a3b8;font-size:12px;margin:0 0 10px">Obs: ${esc(p.observacoes)}</p>` : ''}
+      ${orcar ? `<div class="orcamento"><strong>Marque o que tem disponível:</strong>
+        ${String(p.itens).split(', ').map(i => `<label><input type="checkbox" checked value="${esc(i)}"> ${esc(i)}</label>`).join('')}
+        <input class="valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Valor total (R$)" value="${p.valor_estimado > 0 ? Number(p.valor_estimado) : ''}">
+        <button class="btn-aprovar btn-orcar">Enviar orçamento</button></div>` : ''}
       ${isPendente ? `<button class="btn-aprovar">✅ Confirmar Agendamento</button>` : ''}
       <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px">Mudar status na oficina:</label>
       <select class="selStatus">${statusOpcoes}</select>
@@ -376,7 +404,22 @@ async function carregarAdmin() {
       </div>
     `;
 
-    const btnConf = d.querySelector('.btn-aprovar');
+    const btnOrcar = d.querySelector('.btn-orcar');
+    if (btnOrcar) btnOrcar.onclick = async () => {
+      const caixas = [...d.querySelectorAll('.orcamento input[type=checkbox]')];
+      const tem = caixas.filter(c => c.checked).map(c => c.value);
+      const falta = caixas.filter(c => !c.checked).map(c => c.value);
+      const valor = Number(d.querySelector('.valor').value);
+      if (!tem.length || !(valor > 0)) return diz('Marque ao menos um item e informe o valor.');
+      const obs = [p.observacoes, falta.length && `Indisponível: ${falta.join(', ')}`].filter(Boolean).join(' | ');
+      const { error } = await db.from('servicos_som')
+        .update({ itens: tem.join(', '), valor_estimado: valor, observacoes: obs, status: 'Orçamento Enviado' }).eq('id', p.id);
+      if (error) return diz(error.message);
+      diz('Orçamento enviado ao cliente!');
+      carregarAdmin();
+    };
+
+    const btnConf = d.querySelector('.btn-aprovar:not(.btn-orcar)');
     if (btnConf) {
       btnConf.onclick = async () => {
         const { error } = await db.from('servicos_som').update({ status: 'Agendado Confirmado' }).eq('id', p.id);

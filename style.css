@@ -264,3 +264,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .linha { display: flex; gap: 4px; margin: 8px 0 12px; }
 .linha span { flex: 1; border-top: 4px solid var(--border); padding-top: 4px; font-size: 9px; color: var(--muted); }
 .linha span.ok { border-color: var(--green); color: var(--text); }
+
+#tabMontar > .checkout-bar > div { display: none; }
+#tabMontar > .checkout-bar .btn-confirmar-pedido { flex: 1; }
+.orcamento label { display: flex; gap: 8px; align-items: center; padding: 6px 0; font-size: 13px; }
+.orcamento input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
+.orcamento .valor { margin: 8px 0; }
