@@ -38,13 +38,16 @@
         <p>Monte seu projeto de som, agende sua vaga e acompanhe seu carro ao vivo.</p>
       </div>
       <div class="form-group">
-        <input id="nome" placeholder="Seu nome completo (para cadastro)">
-        <input id="whats" type="tel" placeholder="WhatsApp com DDD (ex: 18999999999)">
-        <input id="email" type="email" placeholder="Seu e-mail">
-        <input id="senha" type="password" placeholder="Sua senha">
+        <div id="camposCadastro" hidden>
+          <input id="nome" autocomplete="name" placeholder="Seu nome completo">
+          <input id="whats" type="tel" autocomplete="tel" placeholder="WhatsApp com DDD (ex: 18999999999)">
+        </div>
+        <input id="email" type="email" autocomplete="email" placeholder="Seu e-mail">
+        <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
       </div>
-      <button id="btnEntrar" class="btn-primary">Entrar no App</button>
-      <button id="btnCriar" class="btn-secondary">Criar Nova Conta</button>
+      <button id="btnEntrar" class="btn-primary">Entrar</button>
+      <button id="btnCriar" class="btn-primary" hidden>Criar conta</button>
+      <p class="auth-switch"><span id="textoAuth">Não tem uma conta?</span> <button id="btnAlternarAuth" type="button">Criar conta</button></p>
     </section>
 
     <!-- APP PRINCIPAL -->

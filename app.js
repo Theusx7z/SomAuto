@@ -185,8 +185,14 @@ $('btnEntrar').onclick = async () => {
   const email = $('email').value.trim();
   const senha = $('senha').value;
   if (!email || !senha) return diz('Informe seu e-mail e sua senha.');
-  const { error } = await db.auth.signInWithPassword({ email, password: senha });
-  error ? diz(error.message) : iniciar();
+  const botao = $('btnEntrar');
+  botao.disabled = true; botao.textContent = 'Entrando...';
+  try {
+    const { error } = await db.auth.signInWithPassword({ email, password: senha });
+    if (error) diz(error.message);
+    else await iniciar();
+  } catch (e) { diz(`Falha ao entrar: ${e.message || 'verifique sua conexão e tente novamente.'}`); }
+  finally { botao.disabled = false; botao.textContent = 'Entrar no App'; }
 };
 
 $('btnCriar').onclick = async () => {
@@ -194,14 +200,19 @@ $('btnCriar').onclick = async () => {
   const senha = $('senha').value;
   if (!$('nome').value.trim() || !$('whats').value.trim()) return diz('Preencha seu nome e WhatsApp.');
   if (!email || !senha) return diz('Informe seu e-mail e crie uma senha.');
-  const { data, error } = await db.auth.signUp({
-    email,
-    password: senha,
-    options: { data: { nome: $('nome').value.trim(), whatsapp: $('whats').value.trim() } }
-  });
-  if (error) return diz(error.message);
-  if (data.session) iniciar();
-  else diz('Conta criada! Confira seu e-mail, se a confirmação estiver ativada, e depois entre.');
+  const botao = $('btnCriar');
+  botao.disabled = true; botao.textContent = 'Criando...';
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password: senha,
+      options: { data: { nome: $('nome').value.trim(), whatsapp: $('whats').value.trim() } }
+    });
+    if (error) return diz(error.message);
+    if (data.session) await iniciar();
+    else diz('Conta criada! Confira seu e-mail, se a confirmação estiver ativada, e depois entre.');
+  } catch (e) { diz(`Falha ao criar conta: ${e.message || 'tente novamente.'}`); }
+  finally { botao.disabled = false; botao.textContent = 'Criar conta'; }
 };
 
 $('sair').onclick = async () => { if (canalCliente) db.removeChannel(canalCliente); if (canalAdmin) db.removeChannel(canalAdmin); await db.auth.signOut(); location.reload(); };
@@ -223,6 +234,7 @@ async function iniciar() {
   montarCatalogo();
 
   $('navAdminBtn').hidden = !souAdmin();
+  $('navAdminBtn').style.display = souAdmin() ? '' : 'none';
   $('tabAdmin').hidden = true;
 
   if (souAdmin()) {
@@ -385,4 +397,5 @@ async function carregarAdmin() {
   }));
 }
 
+alternarModoAuth(false);
 iniciar();
