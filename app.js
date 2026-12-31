@@ -5,10 +5,10 @@ const NOME_LOJA = 'AutoSound';
 const WHATS_LOJA = '5518996377806';
 
 const CARROS_RAPIDOS = [
-  { nome: 'Corolla / Sedan', sub: 'Sedan', img: './corolla-sedan.png' },
-  { nome: 'Toro / Hilux', sub: 'Picape', img: 'https://mint.gg/free-3d-models/png/compact-pickup-truck.png?v=2026-12-09' },
-  { nome: 'SUV / T-Cross', sub: 'SUV', img: 'https://mint.gg/free-3d-models/png/compact-suv.png?v=2026-12-09' },
-  { nome: 'Hatch / Onix', sub: 'Hatch', img: 'https://mint.gg/free-3d-models/png/1970s-compact-hatchback.png?v=2026-12-08' }
+  { nome: 'Corolla / Sedan', sub: 'Sedan', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/2024_Toyota_Corolla_LE.jpg?width=600' },
+  { nome: 'Toro / Hilux', sub: 'Picape', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fiat_Toro_2022_1.8_Freedom_in_Punta_del_Este_%28front%29.jpg?width=600' },
+  { nome: 'SUV / T-Cross', sub: 'SUV', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/2019_Volkswagen_T-Cross_R-Line_TSi_1.0_Front.jpg?width=600' },
+  { nome: 'Hatch / Onix', sub: 'Hatch', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/2022_Chevrolet_Onix_Turbo_LTZ_%28Chile%29_front_view_%28cropped%29.jpg?width=600' }
 ];
 
 const ICONES = {
