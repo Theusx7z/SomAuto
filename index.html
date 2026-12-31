@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>AutoSound Pro — Som & Acessórios</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <strong id="nomeLoja">AutoSound Pro</strong>
+      <small>Som Automotivo & Projetos</small>
+    </div>
+    <button id="sair" class="alt mini" hidden>Sair</button>
+  </header>
+
+  <main>
+    <p id="msg" class="aviso"></p>
+
+    <!-- LOGIN / CADASTRO -->
+    <section id="telaLogin" class="card">
+      <h2>Acesse o App</h2>
+      <p class="sub">Monte seu projeto, agende a instalação e acompanhe seu carro.</p>
+      <input id="nome" placeholder="Seu nome (para cadastro)">
+      <input id="whats" type="tel" placeholder="WhatsApp com DDD (ex: 18999999999)">
+      <input id="email" type="email" placeholder="Seu e-mail">
+      <input id="senha" type="password" placeholder="Sua senha">
+      <div class="row">
+        <button id="btnEntrar">Entrar</button>
+        <button id="btnCriar" class="alt">Criar conta</button>
+      </div>
+    </section>
+
+    <!-- ÁREA DO CLIENTE -->
+    <section id="areaCliente" hidden>
+      <nav class="tabs">
+        <button class="on" data-tab="tabMontar">🔊 Montar & Agendar</button>
+        <button data-tab="tabMeus">🚗 Meu Carro</button>
+      </nav>
+
+      <!-- ABA 1: MONTE SEU SOM + AGENDAMENTO -->
+      <div id="tabMontar">
+        <div class="card">
+          <h3>1. Qual é o seu veículo?</h3>
+          <input id="veiculo" placeholder="Ex: Corolla 2019, Toro 2021, Saveiro, Gol...">
+          
+          <h3>2. Estilo do Projeto</h3>
+          <select id="categoria">
+            <option value="Som Interno (Qualidade)">Som Interno (Qualidade / Dia a dia)</option>
+            <option value="Trio / Pancadão (Porta-malas)">Trio / Pancadão (Porta-malas aberto)</option>
+            <option value="Caixa Bob Residencial">Caixa Bob Residencial</option>
+            <option value="Multimídia & Câmera de Ré">Multimídia, CarPlay & Câmera de Ré</option>
+            <option value="Insulfilm, Alarme & Trava">Insulfilm, Alarme, Trava & Vidro</option>
+            <option value="Manutenção / Regulagem">Manutenção, Fiação ou Regulagem</option>
+          </select>
+
+          <h3>3. Escolha os itens desejados</h3>
+          <div id="listaPecas" class="grid-pecas"></div>
+          <textarea id="obs" rows="3" placeholder="Detalhes extras (ex: já tenho o módulo, quero caixa sob medida...)"></textarea>
+        </div>
+
+        <div class="card">
+          <h3>4. Data e Turno para Instalação</h3>
+          <div class="row">
+            <input id="dataAgenda" type="date">
+            <select id="turno">
+              <option value="Manhã (08:00)">Manhã (08:00)</option>
+              <option value="Tarde (13:30)">Tarde (13:30)</option>
+              <option value="Dia todo (Projeto completo)">Dia todo (Projeto completo)</option>
+            </select>
+          </div>
+          <div class="resumo-box">
+            <span>Estimativa inicial:</span>
+            <strong id="totalEst">R$ 0,00</strong>
+          </div>
+          <small class="nota">*Valores de referência. O valor final é confirmado pela loja no WhatsApp.</small>
+          <button id="btnAgendar" class="btn-full">Salvar Pedido & Enviar no WhatsApp</button>
+        </div>
+      </div>
+
+      <!-- ABA 2: STATUS DO CARRO -->
+      <div id="tabMeus" hidden>
+        <div id="meusPedidos"></div>
+      </div>
+    </section>
+
+    <!-- ÁREA DO DONO DA LOJA (ADMIN) -->
+    <section id="areaAdmin" hidden>
+      <div class="stats" id="adminStats"></div>
+      <div class="card">
+        <h3>Filtrar Oficina</h3>
+        <select id="filtroStatus">
+          <option value="todos">Todos os serviços</option>
+          <option value="Orçamento / Pendente">Orçamento / Pendente</option>
+          <option value="Agendado">Agendado</option>
+          <option value="Na Bancada / Instalando">Na Bancada / Instalando</option>
+          <option value="Testando / Regulando">Testando / Regulando</option>
+          <option value="Pronto para Retirada">Pronto para Retirada</option>
+        </select>
+      </div>
+      <div id="listaAdmin"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
